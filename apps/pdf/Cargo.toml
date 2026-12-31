@@ -24,14 +24,14 @@ futures-lite = "2"
 getrandom = "0.4"
 gpui-kit = { version = "=1.1.0", default-features = false, features = ["gpui-pre", "component", "assets"] }
 image = { version = "0.25", default-features = false }
-pdfcraft-automation = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
-pdfcraft-compare = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
-pdfcraft-cos = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
-pdfcraft-create = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
-pdfcraft-engine = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8", features = ["scripts-off"] }
-pdfcraft-model = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
-pdfcraft-redact = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
-pdfcraft-render = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-automation = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
+pdfcraft-compare = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
+pdfcraft-cos = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
+pdfcraft-create = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
+pdfcraft-engine = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09", features = ["scripts-off"] }
+pdfcraft-model = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
+pdfcraft-redact = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
+pdfcraft-render = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
