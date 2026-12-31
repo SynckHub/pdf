@@ -18,3 +18,10 @@ earlier one says so. Those before 1.0.0 are in the code itself.
   [synckhub/shared](https://github.com/synckhub/shared). Each app has its own version and is released alone.
 - **An app takes one commit of `shared`,** which its `Cargo.toml` names. A change there is finished when Folio and
   SynckHub PDF both use it, the same day, so that the apps stay alike.
+
+## 3 · SynckHub PDF can have the person's SynckHub account (31 Dec 2026)
+
+- **Whoever signs in, and whose company has an Assistant in SynckHub, has it in the pane of SynckHub PDF,** with the
+  same conversations. [How that works](https://github.com/synckhub/shared/blob/main/docs/decisions.md) is the same
+  in each app. Without an account the app does all that it did before.
+- **What the Assistant changes in a PDF is one step to undo,** as it is with Claude and ChatGPT.
