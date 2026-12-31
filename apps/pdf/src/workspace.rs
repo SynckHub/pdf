@@ -191,6 +191,7 @@ impl Workspace {
         cx.observe_window_activation(window, |workspace, window, cx| {
             if window.is_window_active() {
                 workspace.look_for_assistants(true, cx);
+                shell::account::Account::look(cx);
             }
         })
         .detach();
@@ -236,6 +237,7 @@ impl Workspace {
             this: cx.weak_entity(),
         };
         workspace.start_talk(window, cx);
+        workspace.follow_assistant(window, cx);
         workspace
     }
 

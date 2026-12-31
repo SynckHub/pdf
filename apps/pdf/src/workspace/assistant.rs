@@ -12,8 +12,8 @@ use pdfcraft_engine::{DocId, Label};
 use pdfcraft_render::PageRenderer;
 use shell::{
     agent::{
-        About, Assistants, Attachment, ChatWorkspace, Chats, Entry, Message, ProviderUi as _,
-        Subject, Talk, Topic, ask, clock, ready,
+        About, Assistants, Attachment, ChatWorkspace, Chats, Entry, Lent, Loan, Message,
+        ProviderUi as _, Subject, Talk, Topic, ask, clock, ready,
     },
     icons::COLOR_PDF,
     settings_view::ASSISTANTS,
@@ -108,6 +108,48 @@ fn copy_failed(error: impl ToString) -> String {
     tr_args("agent-copy-failed", &args).into()
 }
 
+fn changed_pdf(name: &SharedString) -> Entry {
+    let mut args = FluentArgs::new();
+    args.set("name", name.to_string());
+    Entry::Activity(tr_args("agent-changed-pdf", &args))
+}
+
+/// What the person's Assistant works on in a run.
+struct Pdfs {
+    workspace: WeakEntity<Workspace>,
+    talk: WeakEntity<Talk>,
+    work: Work,
+}
+
+impl Loan for Pdfs {
+    fn attend(
+        &mut self,
+        _: bool,
+        cx: &mut AsyncWindowContext,
+    ) -> Result<Option<SharedString>, String> {
+        let attended = self.workspace.update_in(cx, |workspace, window, cx| {
+            workspace.attend(&mut self.work, window, cx)
+        });
+        attended.map_err(copy_failed)?.map_err(copy_failed)?;
+        // It waits until the person has written what they are writing.
+        let waiting = self.work.waiting.as_ref();
+        Ok(waiting.map(|(change, _)| {
+            let mut args = FluentArgs::new();
+            let name = &self.work.documents[change.document].name;
+            args.set("name", name.to_string());
+            tr_args("agent-finish-writing", &args)
+        }))
+    }
+
+    fn end(self: Box<Self>, cx: &mut AsyncWindowContext) {
+        let _ = self.talk.update(cx, |talk, cx| {
+            for one in self.work.documents.iter().filter(|one| one.is_changed) {
+                talk.note(changed_pdf(&one.name), cx);
+            }
+        });
+    }
+}
+
 impl ChatWorkspace for Workspace {
     type Topic = Pdf;
 
@@ -117,6 +159,43 @@ impl ChatWorkspace for Workspace {
 
     fn chats_mut(&mut self) -> &mut Chats<Pdf> {
         &mut self.chats
+    }
+
+    fn lent(&self) -> Lent {
+        Lent {
+            app: "pdf",
+            tools: tools::lent,
+            action: SERVED.action,
+        }
+    }
+
+    fn lend(
+        &mut self,
+        talk: WeakEntity<Talk>,
+        mut about: Vec<Pdf>,
+        folder: &Path,
+        _: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Result<(Box<dyn Loan>, String), String> {
+        // One of an earlier conversation may have no tab.
+        let open: Vec<_> = about
+            .iter()
+            .filter(|pdf| pdf.tab.is_some())
+            .cloned()
+            .collect();
+        if !open.is_empty() {
+            about = open;
+        }
+        let front = self.topic_in_front(cx);
+        let is_front = front.is_some_and(|front| about[0].is(&front));
+        let work = self.copy_pdfs(&mut about, tr("agent-by").into(), folder, cx)?;
+        let guide = self.guide(&work, is_front);
+        let lent = Pdfs {
+            workspace: self.this.clone(),
+            talk,
+            work,
+        };
+        Ok((Box::new(lent), guide))
     }
 
     fn agent_visible(&self, cx: &App) -> bool {
@@ -391,11 +470,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let told = changed.into_iter().map(|name| {
-            let mut args = FluentArgs::new();
-            args.set("name", name.to_string());
-            Entry::Activity(tr_args("agent-changed-pdf", &args))
-        });
+        let told = changed.iter().map(changed_pdf);
         let error = outcome.err().map(|message| Entry::Error(message.into()));
         let again = talk.update(cx, |talk, cx| {
             talk.conversation.entries.extend(told);

@@ -6,7 +6,7 @@ extern crate gpui_kit as gpui;
 use std::path::PathBuf;
 
 use gpui_kit::{prelude::*, *};
-use shell::{app::Request, metrics, settings::Interface, statistics, updates};
+use shell::{account::Account, app::Request, metrics, settings::Interface, statistics, updates};
 
 use crate::{
     l10n::tr,
@@ -114,6 +114,9 @@ fn bind_zoom_keys(cx: &mut App) {
     ]);
 }
 
+/// The name of SynckHub PDF at SynckHub, and the start of the links that bring a sign-in back.
+const CLIENT: &str = "synckhub-pdf";
+
 fn main() -> Result<()> {
     shell::agent::serve_if_asked(|folder, input, output| {
         agent_tools::Tools::open(folder)?.serve(input, output)
@@ -179,7 +182,13 @@ fn main() -> Result<()> {
     app.on_open_urls(move |urls| {
         let paths: Vec<_> = urls
             .iter()
-            .filter_map(|url| shell::app::file_url_path(url))
+            .filter_map(|url| {
+                let is_link = url
+                    .split_once(':')
+                    .is_some_and(|(scheme, _)| scheme == CLIENT);
+                let link = || is_link.then(|| PathBuf::from(url));
+                shell::app::file_url_path(url).or_else(link)
+            })
             .collect();
         if !paths.is_empty() {
             let _ = send_request.try_send(Request::Open(paths));
@@ -192,6 +201,9 @@ fn main() -> Result<()> {
         gpui_kit::init(cx);
         if foreground {
             shell::agent::Assistants::go_live(cx);
+            if let Some(directory) = &directory {
+                Account::go_live(CLIENT, tr("app-name"), directory, cx);
+            }
         }
         Workspace::bind_form_keys(cx);
         shell::app::register_interface_fonts(cx).expect("register interface fonts");
@@ -372,7 +384,7 @@ fn main() -> Result<()> {
                             }
                             continue;
                         }
-                        workspace.queue_open(paths, cx);
+                        workspace.queue_open(Account::without_links(paths, cx), cx);
                     }
                     #[cfg(all(target_os = "macos", feature = "layout-capture"))]
                     if staged && !benchmark {
@@ -436,7 +448,9 @@ fn main() -> Result<()> {
                                     window.activate_window();
                                 }
                                 match request {
-                                    Request::Open(paths) => workspace.queue_open(paths, cx),
+                                    Request::Open(paths) => {
+                                        workspace.queue_open(Account::without_links(paths, cx), cx);
+                                    }
                                     #[cfg(target_os = "windows")]
                                     Request::Close => {
                                         updates::discard(cx);

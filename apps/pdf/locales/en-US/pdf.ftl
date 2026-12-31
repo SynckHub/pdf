@@ -508,6 +508,7 @@ agent-page = Page { $page }
 agent-looked-at-page = page { $page }
 agent-changes = the assistant’s changes
 agent-changed-pdf = “{ $name }” was changed.
+agent-finish-writing = Finish writing in “{ $name }”.
 agent-pdf-gone = “{ $name }” could not be opened. Open it again, or leave it out of this conversation.
 
 tools = Tools

@@ -22,6 +22,19 @@
     <string>What you dictate to the assistant is turned into text on this Mac.</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>macOS looks for printers on your network when you print.</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>com.synckhub.pdf.sign-in</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>synckhub-pdf</string>
+            </array>
+        </dict>
+    </array>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>

@@ -15,7 +15,7 @@ use pdfcraft_automation::{Automation, ToolDef, mcp::McpServer, tools};
 use pdfcraft_engine::DocId;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
-use shell::agent::{Action, Served};
+use shell::agent::{Action, Served, Tool as Lendable};
 
 use crate::l10n::tr_args;
 
@@ -403,6 +403,20 @@ impl Tools {
         self.server = open_copies(&self.folder, &self.request, &self.versions)?;
         Ok(())
     }
+}
+
+/// What the app lends to the person's Assistant.
+pub(crate) fn lent() -> Vec<Lendable> {
+    let tools = listed().into_iter().map(|mut tool| Lendable {
+        kind: match tool["annotations"]["readOnlyHint"] == true {
+            true => "READ",
+            false => "WRITE",
+        },
+        name: tool["name"].as_str().unwrap_or_default().to_owned(),
+        description: tool["description"].as_str().unwrap_or_default().to_owned(),
+        input_schema: tool["inputSchema"].take(),
+    });
+    tools.collect()
 }
 
 /// The tools with what the assistant is told of them.
