@@ -2,7 +2,13 @@
 //! It works on copies with [its tools](crate::agent_tools). What it changes is
 //! in the open PDF at once, as one step to undo for each request, unless the
 //! person changed the PDF meanwhile.
-use std::{fs, io, path::Path, path::PathBuf, sync::Arc, time::Duration};
+use std::{
+    fs, io,
+    path::Path,
+    path::PathBuf,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use async_channel::Receiver;
 use fluent_bundle::FluentArgs;
@@ -81,7 +87,7 @@ pub(super) struct Work {
     said: u64,
     heard: u64,
     /// What waits until the person has written what they are writing.
-    waiting: Option<(Change, Duration)>,
+    waiting: Option<(Change, Instant)>,
 }
 
 struct Copied {
@@ -395,7 +401,8 @@ impl Workspace {
                 version,
             })?;
         }
-        let (change, waited) = match work.waiting.take() {
+        let now = cx.background_executor().now();
+        let (change, since) = match work.waiting.take() {
             Some(waiting) => waiting,
             None => {
                 let file = tools::change_file(&work.folder, work.heard);
@@ -403,12 +410,12 @@ impl Workspace {
                     return Ok(());
                 };
                 work.heard += 1;
-                (change, Duration::ZERO)
+                (change, now)
             }
         };
         let one = &work.documents[change.document];
-        if self.is_writing_in(one.tab, window, cx) && waited < WRITING {
-            work.waiting = Some((change, waited + PAUSE));
+        if self.is_writing_in(one.tab, window, cx) && now - since < WRITING {
+            work.waiting = Some((change, since));
             return Ok(());
         }
         let answer = if change.base != one.version {
