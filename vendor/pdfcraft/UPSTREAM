@@ -1,0 +1,21 @@
+https://github.com/storytold/pdfcraft
+8778116e1c3861c8e5f0a4448ae739941ef7b6c8
+
+crates/redact: Folio handoff removes widgets, form values and signature data
+without flattening their appearances. Ordinary PdfCraft sanitization still flattens fields.
+crates/engine: Folio handoff verifies a detached, fully rewritten copy before publication.
+Cleaning rewrites page content, so sanitize::for_redacted_copy also renames the overlay
+streams that the engine leaves out of its check for paint under a mark.
+
+crates/engine: Session::adopt takes a version of a document that another session made of it, as
+one step to undo, and a save appends to such a version when it appends to the saved file.
+The feature scripts-off gives a new session no scripts, since the tools of an assistant make their
+own.
+
+crates/edit: a header or footer in Helvetica is drawn in a subset of Inter that the file holds.
+
+crates/render: is in https://github.com/synckhub/shared, since Folio reads PDFs with it too.
+
+crates/export: a clause whose number stands before a tab is a paragraph with a hanging indent, not
+the row of a table; a number set to the right stays
+in its column. Word files keep the font, indents, centred lines and raised marks.

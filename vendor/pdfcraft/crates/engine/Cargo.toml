@@ -1,0 +1,81 @@
+[package]
+name = "pdfcraft-engine"
+description = "PdfCraft engine façade: session, documents, command/tool catalogue"
+version = "0.23.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[features]
+# A session runs no scripts of documents until it is told to.
+scripts-off = []
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
+
+[dependencies]
+hayro-syntax = "0.7.2"
+craft-docpath = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+craft-font-catalog = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26", default-features = false }
+craft-image-codecs = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+pdfcraft-measure = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+image = { version = "0.25", default-features = false }
+pdfcraft-render = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-cos = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-organize = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-annot = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-forms = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-xfa = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-edit = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-content = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-audit = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-redact = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-print = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-xfdf = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-sign = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-optimize = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-a11y = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-ocr = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-js = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-compare = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-preflight = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-export = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-fonts = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-create = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-model = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-geom = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+thiserror = "2"
+# Already in the graph (url and idna through webbrowser, icu_properties through boa): they show
+# the host of a document's link the way the browser reads it (links::display_host).
+url = "2.5"
+idna = "1.1"
+icu_properties = "2.3"
+unicode-segmentation = "1.13"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Already in the graph through lopdf; used only for the local UTC offset ("today"). The workspace
+# entry is std-only; this target adds `clock` for `chrono::Local::now`.
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
+getrandom = "0.4"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Already in the graph (platform, automation): the rename an automation root confines is made
+# below the root's open folder (rename::rooted).
+rustix = { version = "1", features = ["fs"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"] }
+
+[dev-dependencies]
+# Synthetic printer profiles for the app-managed print colour tests.
+craft-cms = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+craft-tiff = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+pdfcraft-testkit = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+# JBIG2 fixtures (`encode_jbig2_generic`).
+pdfcraft-filters = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }

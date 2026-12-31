@@ -1,0 +1,66 @@
+[package]
+name = "pdf-reader"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "SynckHub PDF, the PDF editor."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "pdf-reader"
+path = "src/main.rs"
+
+[features]
+layout-capture = ["gpui-kit/test-support", "image/png", "dep:raw-window-handle"]
+
+[dependencies]
+publish.workspace = true
+async-channel = "2"
+chrono = { version = "0.4", default-features = false }
+fluent-bundle = "0.16"
+futures-lite = "2"
+getrandom = "0.4"
+gpui-kit = { version = "=1.1.0", default-features = false, features = ["gpui-pre", "component", "assets"] }
+image = { version = "0.25", default-features = false }
+pdfcraft-automation = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-compare = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-cos = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-create = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-engine = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8", features = ["scripts-off"] }
+pdfcraft-model = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-redact = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-render = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+shell.workspace = true
+tempfile = "3"
+unicode-bidi = "0.3"
+unicode-segmentation = "1"
+zeroize = "1"
+
+[build-dependencies]
+windows-resources.workspace = true
+
+[dev-dependencies]
+accesskit_consumer = "=0.38.0"
+lopdf = { version = "0.45", default-features = false }
+gpui-kit = { version = "=1.1.0", default-features = false, features = ["gpui-pre", "test-support"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+security-framework = "3"
+objc2 = "0.6"
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "objc2", "CFData"] }
+objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "objc2", "CGColorSpace", "CGDataProvider", "CGImage"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSDictionary", "NSEnumerator", "NSError", "NSObject", "NSString", "NSRange"] }
+raw-window-handle = { version = "0.6", optional = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.62", features = ["Foundation", "Globalization", "Graphics_Imaging", "Media_Ocr", "Storage_Streams", "Win32_System_WinRT", "Win32_Security_Cryptography"] }
+
+[lints]
+workspace = true

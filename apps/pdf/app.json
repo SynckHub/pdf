@@ -1,0 +1,11 @@
+{
+  "package": "pdf-reader",
+  "name": "SynckHub PDF",
+  "full-name": "SynckHub PDF",
+  "identifier": "com.synckhub.pdf",
+  "site": "https://github.com/synckhub/pdf",
+  "installer": "SynckHub-PDF",
+  "licences": {
+    "Fonts": "licences"
+  }
+}

@@ -1,0 +1,46 @@
+[package]
+name = "pdfcraft-create"
+description = "Create PDFs: blank documents, from images (PNG, JPEG) and from plain text"
+version = "0.23.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
+
+[dependencies]
+krilla = { version = "=0.8.2", default-features = false }
+skrifa = "0.44"
+pdfcraft-organize = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-cos = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-filters = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-model = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-fonts = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+# For `image::bmp_with_pixel_offset`, shared with XFA pictures.
+pdfcraft-xfa = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+craft-image-codecs = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+craft-jpeg = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+craft-tiff = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+# Keep `image` (no codec features) only for `imageops::resize` of soft masks in `extract.rs`.
+image = { version = "0.25", default-features = false }
+thiserror = "2"
+# Already in the graph through lopdf; used only to read plain-text files (decode_text).
+encoding_rs = "0.8"
+
+[target.'cfg(unix)'.dependencies]
+# Already in the graph (pdfcraft-platform, ui-egui); stops a timed-out LibreOffice's whole process
+# group, soffice.bin included, without unsafe code.
+rustix = { version = "1", features = ["process"] }
+
+[dev-dependencies]
+# An independent CCITT decoder, to check Create PDF's Group 4 images.
+hayro-ccitt = "0.3"
+hayro-syntax = "0.7.2"
+pdfcraft-filters = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }

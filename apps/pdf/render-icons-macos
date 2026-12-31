@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+set -eu
+
+cd "$(dirname "$0")/../.."
+script/shared render-icon-macos apps/pdf/icon/pdf-reader.svg "apps/pdf/icon/SynckHub PDF"

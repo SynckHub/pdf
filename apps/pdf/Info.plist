@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleExecutable</key>
+    <string>pdf-reader</string>
+    <key>CFBundleIconFile</key>
+    <string>SynckHub PDF.icns</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.synckhub.pdf</string>
+    <key>CFBundleName</key>
+    <string>SynckHub PDF</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>The microphone is used while you dictate to the assistant.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>What you dictate to the assistant is turned into text on this Mac.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>macOS looks for printers on your network when you print.</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>PDF</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Alternate</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>com.adobe.pdf</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

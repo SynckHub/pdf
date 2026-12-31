@@ -1,0 +1,42 @@
+[package]
+name = "pdfcraft-edit"
+description = "Page content editing: headers and footers, watermarks, backgrounds, Bates numbers (ISO 32000-2 §14.8)"
+version = "0.23.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+cognitive_complexity = "deny"
+too_many_arguments = "deny"
+wildcard_imports = "deny"
+dbg_macro = "warn"
+todo = "warn"
+
+[dependencies]
+pdfcraft-create = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-annot = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-cos = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-content = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-fonts = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+pdfcraft-model = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+thiserror = "2"
+# A backdrop copy's tag records a hash of the operators before the fill it turned off (backdrop.rs).
+sha2 = "0.11"
+kurbo = "0.13"
+# Tint transforms are evaluated by the renderer's own function evaluator (spots_to_process), so a
+# spot converted to process gets the CMYK the page shows on screen; already in the tree via render.
+craft-pdf = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26", features = ["cos", "crypt", "filters", "fonts", "interpret"] }
+# Display order of right-to-left lines in added text, and reading and writing order in Edit text;
+# already in the tree via the interface.
+unicode-bidi = "0.3"
+# Thai word boundaries for rewrapping and Add text (dictionary data compiled in, no LSTM model);
+# the ICU4X 2.3 crates it builds on are already in the tree.
+icu_segmenter = { version = "2.3", default-features = false, features = ["compiled_data"] }
+
+[dev-dependencies]
+hayro-syntax = "0.7.2"
+pdfcraft-render = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+proptest = "1"

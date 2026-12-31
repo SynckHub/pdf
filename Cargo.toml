@@ -1,0 +1,82 @@
+[workspace]
+members = ["apps/*"]
+exclude = ["vendor"]
+resolver = "3"
+
+# Where the code reads better without the advice.
+[workspace.lints.clippy]
+chunks_exact_to_as_chunks = "allow"
+enum_variant_names = "allow"
+large_enum_variant = "allow"
+match_overlapping_arm = "allow"
+needless_range_loop = "allow"
+single_range_in_vec_init = "allow"
+too_many_arguments = "allow"
+type_complexity = "allow"
+
+[workspace.package]
+# Of the app and everything in it. It is all there is to change for a release.
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100"
+authors = ["Jaime Rivas"]
+license = "Apache-2.0"
+publish = false
+
+# What our apps share, at one commit. `../shared/script/pin` changes it here and below.
+[workspace.dependencies]
+publish = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }
+shell = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }
+windows-resources = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }
+
+[profile.dev]
+debug = 1
+
+# Dependencies stay optimised so quick UI builds run smoothly.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.pdf-reader]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+# What install-macos puts in Applications every day: a release that builds
+# on all cores and again only where something changed. What people download is
+# built with the settings above.
+[profile.daily]
+inherits = "release"
+lto = "off"
+codegen-units = 16
+incremental = true
+
+# PdfCraft requires these forks at the workspace root. Keep them in sync with
+# the pinned engine revision in apps/pdf/Cargo.toml.
+[patch.crates-io]
+accesskit_macos = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }
+gpui-fast = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }
+gpui_platform_windows = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }
+krilla = { git = "https://github.com/storytold/craft-libs", rev = "7c33613bb36839aa0d4a471174e29d14babd4b26" }
+hayro = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }
+hayro-interpret = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }
+hayro-syntax = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }
+hayro-jbig2 = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }
+ecolor = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+emath = { git = "https://github.com/storytold/egui.git", rev = "c4550042e06a4bb43b2c453464b21e247e295dff" }
+lopdf = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+vello_common = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+vello_cpu = { git = "https://github.com/storytold/pdfcraft", rev = "8778116e1c3861c8e5f0a4448ae739941ef7b6c8" }
+
+[patch."https://github.com/storytold/pdfcraft"]
+pdfcraft-annot = { path = "vendor/pdfcraft/crates/annot" }
+pdfcraft-engine = { path = "vendor/pdfcraft/crates/engine" }
+pdfcraft-create = { path = "vendor/pdfcraft/crates/create" }
+pdfcraft-export = { path = "vendor/pdfcraft/crates/export" }
+pdfcraft-edit = { path = "vendor/pdfcraft/crates/edit" }
+pdfcraft-redact = { path = "vendor/pdfcraft/crates/redact" }
+pdfcraft-render = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }
+
+[patch."https://github.com/storytold/craft-libs"]
+craft-pdf = { git = "https://github.com/synckhub/shared", rev = "0ea151595218201698f0bc7a37d29c09c038471d" }

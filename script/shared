@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Runs a script of the shared code, from the commit that Cargo.toml names.
+
+script/shared install-macos
+script/shared --local install-macos   with the repository beside this one, as it is now
+"""
+import json, os, pathlib, subprocess, sys
+
+root = pathlib.Path(__file__).resolve().parent.parent
+words = sys.argv[1:]
+if words[:1] == ["--local"]:
+    words.pop(0)
+    os.environ["APP_SHARED"] = "local"
+    shared = root.parent / "shared"
+else:
+    metadata = subprocess.check_output(["cargo", "metadata", "--locked", "--format-version=1"], cwd=root)
+    [shell] = [package for package in json.loads(metadata)["packages"] if package["name"] == "shell"]
+    shared = pathlib.Path(shell["manifest_path"]).parents[2]
+if not words:
+    sys.exit(__doc__)
+script = shared / "script" / words.pop(0)
+# Windows does not read the first line of a script.
+program = {".py": [sys.executable], ".ps1": ["pwsh", "-NoProfile", "-File"]}.get(script.suffix, [])
+sys.exit(subprocess.run([*program, script, *words], cwd=root).returncode)
