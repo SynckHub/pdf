@@ -1,11 +1,21 @@
 # SynckHub PDF
 
-The free, open-source PDF editor for macOS and Windows.
+**Everything you need to do with a PDF, in one free app.** Read it, edit it, comment, fill it in, sign it, compare two
+versions, and redact what others must not see.
 
-One app to read, edit, comment on, fill in, sign, compare and redact PDF files. It works without an
-account.
+![An agreement in SynckHub PDF with comments beside it](docs/pictures/comments.png)
 
-[Download SynckHub PDF](https://github.com/synckhub/pdf/releases/latest).
+[Download it for macOS or Windows](https://github.com/synckhub/pdf/releases/latest). It is free, and needs no account.
+
+- **Edit** the text and the pictures of a page, and add your own.
+- **Comment** with notes, highlights, drawings and stamps.
+- **Fill in and sign** forms, with a typed, drawn or scanned signature, or with a certificate.
+- **Compare** two versions and see every change.
+- **Protect** with passwords, and redact so that what is under the bar is gone.
+- **Search** scanned pages too, after their text is recognised.
+- **Ask your own Claude or ChatGPT** about what you are reading.
+
+See more of it at [synckhub.com/pdf](https://synckhub.com/pdf/).
 
 ## The code
 
