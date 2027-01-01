@@ -185,6 +185,9 @@ impl Workspace {
         Assistants::initialize(cx);
         cx.observe_global::<Assistants>(|_, cx| cx.notify())
             .detach();
+        for letters in shell::ribbon_keys::listen(window, cx, Self::ribbon_keys) {
+            letters.detach();
+        }
         cx.observe_window_activation(window, |workspace, window, cx| {
             if window.is_window_active() {
                 workspace.look_for_assistants(true, cx);
@@ -851,7 +854,7 @@ impl Render for Workspace {
         let body = Body {
             closed_sides: self.closed_sides(p, cx),
             top: match self.active_tab() {
-                Some(window::Tab::Document(_)) => Top::Ribbon(self.ribbon(p, cx)),
+                Some(window::Tab::Document(_)) => Top::Ribbon(self.ribbon(p, window, cx)),
                 _ => Top::Controls(self.ribbon_ends(false, p, cx), self.page_controls(p, cx)),
             },
             above_content: {

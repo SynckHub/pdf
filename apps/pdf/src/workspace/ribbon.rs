@@ -6,6 +6,7 @@ use gpui_kit::component::{
 use shell::{
     panels::{SidebarSide, arrangement::MovablePanel as _, end_button},
     ribbon::{Ends, RibbonFrame, RibbonRow, RibbonTab, after, ribbon_end},
+    ribbon_keys::{self, Does, RibbonKey},
     settings_view::SettingsWorkspace as _,
     workspace::view_switcher,
 };
@@ -80,6 +81,92 @@ impl Ribbon {
     ];
 }
 
+/// The letters of a tab, and then of each of its controls: those of Office for what it has too.
+fn letters(tab: Ribbon) -> (&'static str, &'static [(&'static str, &'static str)]) {
+    match tab {
+        Ribbon::Home => (
+            "h",
+            &[
+                ("o", "open-pdf"),
+                ("s", "save-pdf"),
+                ("p", "print"),
+                ("g", "pdf-sign"),
+                ("i", "zoom-in"),
+                ("u", "zoom-out"),
+                ("w", "fit-width"),
+                ("r", "rotate-clockwise"),
+                ("l", "rotate-counterclockwise"),
+                ("c", "compare-with"),
+                ("t", "pdf-make-searchable"),
+                ("d", "pdf-reduce-file-size"),
+                ("a", "pdf-save-pdfa"),
+            ],
+        ),
+        Ribbon::Organize => (
+            "o",
+            &[
+                ("i", "insert-pages-from-file"),
+                ("e", "replace-now"),
+                ("c", "crop-now"),
+                ("z", "resize-now"),
+                ("b", "insert-blank-page"),
+                ("d", "delete-page"),
+                ("u", "duplicate-pages"),
+                ("r", "rotate-clockwise"),
+                ("l", "rotate-counterclockwise"),
+                ("p", "move-page-up"),
+                ("n", "move-page-down"),
+                ("v", "reverse-pages"),
+            ],
+        ),
+        Ribbon::Comment => (
+            "c",
+            &[
+                ("n", "add-pdf-note"),
+                ("h", "highlight-text"),
+                ("u", "comment-underline-text"),
+                ("k", "comment-strike-text"),
+                ("s", "comment-shapes"),
+                ("x", "add-text-box"),
+                ("t", "stamp-tool"),
+                ("p", "comments"),
+            ],
+        ),
+        Ribbon::Edit => (
+            "e",
+            &[
+                ("z", "undo-pdf"),
+                ("y", "redo-pdf"),
+                ("t", "pdf-select-text"),
+                ("r", "pdf-mark-redaction"),
+                ("n", "pdf-bates-numbering"),
+            ],
+        ),
+        Ribbon::Protect => (
+            "p",
+            &[
+                ("s", "pdf-sign"),
+                ("r", "pdf-mark-redaction"),
+                ("n", "pdf-bates-numbering"),
+            ],
+        ),
+        Ribbon::View => (
+            "w",
+            &[
+                ("c", "continuous"),
+                ("s", "single-page"),
+                ("t", "two-pages"),
+                ("j", "actual-size"),
+                ("f", "fit-page"),
+                ("i", "fit-width"),
+                ("r", "rotate-view"),
+                ("e", "settings"),
+                ("g", "agent"),
+            ],
+        ),
+    }
+}
+
 pub(super) struct Control {
     pub key: &'static str,
     glyph: &'static str,
@@ -152,6 +239,31 @@ enum CommentControl {
     Tool(CommentTool),
     Menu(&'static str, &'static str, &'static [CommentTool]),
     Panel,
+}
+
+impl CommentControl {
+    fn id(self) -> &'static str {
+        match self {
+            Self::Tool(tool) => tool.label(),
+            Self::Menu(label, ..) => label,
+            Self::Panel => "comments",
+        }
+    }
+}
+
+/// Of a tool in a menu of them.
+fn tool_letter(tool: CommentTool) -> &'static str {
+    use pdfcraft_engine::StampKind;
+    match tool {
+        CommentTool::Rectangle => "r",
+        CommentTool::Oval => "o",
+        CommentTool::Arrow => "a",
+        CommentTool::Ink => "i",
+        CommentTool::Stamp(StampKind::Approved) => "a",
+        CommentTool::Stamp(StampKind::Draft) => "d",
+        CommentTool::Stamp(StampKind::Confidential) => "c",
+        _ => "",
+    }
 }
 
 fn small(label: SharedString, cx: &App) -> gpui_kit::Div {
@@ -281,8 +393,8 @@ impl CommentControls {
                         cx,
                     )
                     .child(icon(regular::CHEVRON_DOWN, metrics::SMALL_ICON, p.muted));
-                shell::ribbon::dropdown(control, label, Anchor::TopLeft, cx, move |menu, _, _| {
-                    ribbon.tool_menu(menu, tools)
+                shell::ribbon::dropdown(control, label, Anchor::TopLeft, cx, move |menu, _, cx| {
+                    ribbon.tool_menu(menu, tools, cx)
                 })
             }
             CommentControl::Panel => command_control("comments", Box::new(Comments), p, cx)
@@ -310,11 +422,15 @@ impl CommentControls {
             })
     }
 
-    fn tool_menu(&self, menu: PopupMenu, tools: &'static [CommentTool]) -> PopupMenu {
+    fn tool_menu(&self, menu: PopupMenu, tools: &'static [CommentTool], cx: &App) -> PopupMenu {
         let menu = tools
             .iter()
             .fold(menu.check_side(Side::Right), |menu, &tool| {
-                menu.item(self.menu_item(tool))
+                menu.item(ribbon_keys::own_item(
+                    tool_letter(tool),
+                    self.menu_item(tool),
+                    cx,
+                ))
             });
         if let Some(tool) = self.active.filter(|tool| tools.contains(tool))
             && !self.locked
@@ -346,18 +462,21 @@ impl CommentControls {
         cx: &mut Context<PopupMenu>,
     ) -> PopupMenu {
         match control {
-            CommentControl::Tool(tool) => menu.item(self.menu_item(tool)),
+            CommentControl::Tool(tool) => {
+                menu.item(ribbon_keys::item(tool.label(), self.menu_item(tool), cx))
+            }
             CommentControl::Menu(label, glyph, tools) => {
                 let ribbon = self.clone();
                 menu.submenu_with_icon(
                     Some(CommandIcon::new(glyph, CommandFamily::Neutral, self.palette).menu()),
-                    tr(label),
+                    ribbon_keys::menu_label(label, tr(label), cx),
                     window,
                     cx,
-                    move |menu, _, _| ribbon.tool_menu(menu, tools),
+                    move |menu, _, cx| ribbon.tool_menu(menu, tools, cx),
                 )
             }
-            CommentControl::Panel => menu.item(
+            CommentControl::Panel => menu.item(ribbon_keys::item(
+                "comments",
                 PopupMenuItem::new(tr("comments"))
                     .icon(
                         CommandIcon::new(
@@ -369,7 +488,8 @@ impl CommentControls {
                     )
                     .disabled(!self.has_document)
                     .action(Box::new(Comments)),
-            ),
+                cx,
+            )),
         }
     }
 }
@@ -469,7 +589,7 @@ impl Workspace {
         }
     }
 
-    pub(super) fn ribbon(&self, p: Palette, cx: &Context<Self>) -> AnyElement {
+    pub(super) fn ribbon(&self, p: Palette, window: &Window, cx: &Context<Self>) -> AnyElement {
         let settings = cx.global::<Settings>();
         let active = self.window_state.ribbon;
         let collapsed = settings.ribbon_collapsed;
@@ -501,7 +621,8 @@ impl Workspace {
             color: p.accent_ink,
             controls: self.page_controls(p, cx),
             ends: self.ribbon_ends(true, p, cx),
-            row: (!collapsed).then(|| self.ribbon_row(active, p, cx)),
+            row: (!collapsed || ribbon_keys::is_on(window, cx))
+                .then(|| self.ribbon_row(active, p, cx)),
         }
         .render(p, cx)
     }
@@ -895,16 +1016,19 @@ impl Workspace {
                         .collect()
                 }
             }),
-            control_ids: None,
-            overflow_menu: Rc::new(move |shown, menu, _, _| {
+            ids: (groups.iter())
+                .map(|group| group.iter().map(|control| control.key).collect())
+                .collect(),
+            // Only the one with the controls that have no room.
+            menu: Some(Rc::new(|_, menu, _, _| menu)),
+            overflow_menu: Rc::new(move |shown, menu, _, cx| {
                 after(&groups, shown).into_iter().fold(menu, |menu, group| {
                     group.iter().fold(menu.separator(), |menu, control| {
-                        menu.item(
-                            PopupMenuItem::new(control.label())
-                                .icon(CommandIcon::new(control.glyph, control.family, p).menu())
-                                .disabled(!control.enabled)
-                                .action(control.action.boxed_clone()),
-                        )
+                        let item = PopupMenuItem::new(control.label())
+                            .icon(CommandIcon::new(control.glyph, control.family, p).menu())
+                            .disabled(!control.enabled)
+                            .action(control.action.boxed_clone());
+                        menu.item(ribbon_keys::item(control.key, item, cx))
                     })
                 })
             }),
@@ -912,9 +1036,9 @@ impl Workspace {
         }
     }
 
-    fn comment_ribbon_row(&self, p: Palette, cx: &Context<Self>) -> RibbonRow {
+    fn comment_controls(&self, p: Palette, cx: &Context<Self>) -> CommentControls {
         let document = self.active.and_then(|id| self.session.get(id));
-        let ribbon = CommentControls {
+        CommentControls {
             workspace: cx.weak_entity(),
             palette: p,
             active: match self.tool {
@@ -924,7 +1048,58 @@ impl Workspace {
             locked: self.tool_locked,
             can_annotate: document.is_some_and(|doc| doc.allows_annotation()),
             has_document: document.is_some(),
-        };
+        }
+    }
+
+    /// The letters that Alt shows in the ribbon now.
+    pub(super) fn ribbon_keys(&self, cx: &Context<Self>) -> Vec<RibbonKey> {
+        let mut all = Vec::new();
+        if !matches!(self.active_tab(), Some(window::Tab::Document(_))) {
+            return all;
+        }
+        let comments = self.comment_controls(Palette::interface(cx), cx);
+        for (tab, _, action) in tabs() {
+            let (of_tab, letters) = letters(tab);
+            let action: Rc<dyn Action> = action.into();
+            all.push(RibbonKey {
+                keys: of_tab.into(),
+                id: action.name(),
+                does: Some(Does::Tab(Some(action))),
+            });
+            let mut add = |id, does| {
+                if let Some((own, _)) = letters.iter().find(|(_, of)| *of == id) {
+                    let keys = format!("{of_tab}{own}").into();
+                    all.push(RibbonKey { keys, id, does });
+                }
+            };
+            if tab != Ribbon::Comment {
+                let controls = self.ribbon_controls(tab).into_iter().flatten();
+                for control in controls {
+                    let does = Does::action(control.action);
+                    add(control.key, control.enabled.then_some(does));
+                }
+                continue;
+            }
+            for &control in COMMENT_GROUPS.iter().copied().flatten() {
+                let does = match control {
+                    CommentControl::Panel => Does::action(Box::new(Comments)),
+                    CommentControl::Menu(..) => Does::Menu,
+                    CommentControl::Tool(tool) => {
+                        let ribbon = comments.clone();
+                        Does::Run(Rc::new(move |window, cx| {
+                            ribbon.choose(tool, false, window, cx);
+                        }))
+                    }
+                };
+                let is_on = comments.can_annotate || matches!(control, CommentControl::Panel);
+                add(control.id(), is_on.then_some(does));
+            }
+        }
+        all
+    }
+
+    fn comment_ribbon_row(&self, p: Palette, cx: &Context<Self>) -> RibbonRow {
+        let ribbon = self.comment_controls(p, cx);
         RibbonRow {
             id: Ribbon::Comment as usize,
             groups: Box::new({
@@ -941,7 +1116,26 @@ impl Workspace {
                         .collect()
                 }
             }),
-            control_ids: None,
+            ids: (COMMENT_GROUPS.iter())
+                .map(|group| group.iter().map(|control| control.id()).collect())
+                .collect(),
+            menu: Some(Rc::new({
+                let ribbon = ribbon.clone();
+                move |keys, menu, _, cx| {
+                    let (of_tab, letters) = letters(Ribbon::Comment);
+                    let own = keys.strip_prefix(of_tab);
+                    let id = letters.iter().find(|(own_keys, _)| Some(*own_keys) == own);
+                    let all = COMMENT_GROUPS.iter().copied().flatten();
+                    let mut menus = all.filter_map(|control| match control {
+                        CommentControl::Menu(label, _, tools) => Some((label, tools)),
+                        _ => None,
+                    });
+                    match menus.find(|(label, _)| Some(*label) == id.map(|(_, id)| id)) {
+                        Some((_, tools)) => ribbon.tool_menu(menu, tools, cx),
+                        None => menu,
+                    }
+                }
+            })),
             overflow_menu: Rc::new(move |shown, menu, window, cx| {
                 let menu = menu.check_side(Side::Right);
                 after(COMMENT_GROUPS, shown)
@@ -999,7 +1193,7 @@ impl Workspace {
         if ribbon == Ribbon::Protect {
             self.show_panel(Panel::Protect, window, cx);
         }
-        if cx.global::<Settings>().ribbon_collapsed {
+        if cx.global::<Settings>().ribbon_collapsed && !ribbon_keys::is_on(window, cx) {
             self.change_settings(|settings| settings.ribbon_collapsed = false, window, cx);
         }
         cx.notify();
@@ -1091,5 +1285,34 @@ impl Workspace {
                 workspace.page_mode(PageMode::TwoPages, cx)
             }),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{COMMENT_GROUPS, Ribbon, letters};
+
+    #[test]
+    fn letters_are_of_one_control() {
+        let tabs = Ribbon::ALL.map(|tab| letters(tab));
+        for (index, (of_tab, all)) in tabs.iter().enumerate() {
+            assert!(tabs[..index].iter().all(|(other, _)| other != of_tab));
+            for (index, (own, id)) in all.iter().enumerate() {
+                let before = &all[..index];
+                assert!(
+                    before.iter().all(|(other, _)| other != own),
+                    "{of_tab}{own}"
+                );
+                assert!(before.iter().all(|(_, other)| other != id), "{id}");
+            }
+        }
+        for control in COMMENT_GROUPS.iter().copied().flatten() {
+            assert!(
+                letters(Ribbon::Comment)
+                    .1
+                    .iter()
+                    .any(|(_, id)| *id == control.id())
+            );
+        }
     }
 }

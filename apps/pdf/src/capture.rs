@@ -446,8 +446,15 @@ fn steps(path: PathBuf, window: AnyWindowHandle, workspace: Entity<Workspace>, c
                         image.save(path.join(format!("{value}.png")))?;
                     }
                     "keys" => {
-                        let key = Keystroke::parse(value)
-                            .map_err(|error| std::io::Error::other(error.to_string()))?;
+                        let key = match value {
+                            // By itself, for the letters of the ribbon.
+                            "alt" => Keystroke {
+                                key: value.into(),
+                                ..Default::default()
+                            },
+                            _ => Keystroke::parse(value)
+                                .map_err(|error| std::io::Error::other(error.to_string()))?,
+                        };
                         cx.update_window(window, |_, window, cx| {
                             window.dispatch_keystroke(key, cx)
                         })?;
