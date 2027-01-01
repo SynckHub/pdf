@@ -445,16 +445,16 @@ impl Workspace {
         let menus = crate::menus(tr("undo-pdf"), tr("redo-pdf"));
         let menus = menus.into_iter().map(|menu| {
             let commands = menu.items.into_iter().filter_map(|item| match item {
-                MenuItem::Action { name, action, .. } => Some(Shortcut {
-                    label: name,
-                    action,
-                }),
+                MenuItem::Action { name, action, .. } => {
+                    let binding =
+                        window.highest_precedence_binding_for_action_in(&*action, &self.focus);
+                    Shortcut::of(name, &*action, binding.as_ref())
+                }
                 _ => None,
             });
             (menu.name, commands.collect())
         });
-        let shortcuts =
-            settings_view::shortcuts(menus, "pdf::ToggleRibbon", &self.focus, p, window, cx);
+        let shortcuts = settings_view::shortcuts(menus, "pdf::ToggleRibbon", p, cx);
         Some(view.render(
             vec![
                 general,
