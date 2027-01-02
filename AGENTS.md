@@ -6,6 +6,8 @@ Jaime Rivas decides what SynckHub PDF is. Decisions are recorded in
 [`docs/decisions.md`](docs/decisions.md); a chat is not the record. Ask in an issue before you
 build something large, and keep a pull request to one thing.
 
+**What people run:** the newest tag `v…`. `main` is ahead of it.
+
 ## Engineering style
 
 Be optimal, efficient, pragmatic, opinionated, and obsessed with correctness,
