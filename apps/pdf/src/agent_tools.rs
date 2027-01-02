@@ -20,6 +20,8 @@ use shell::agent::{Action, Served, Tool as Lendable};
 use crate::l10n::tr_args;
 
 pub(crate) const GUIDE: &str = include_str!("agent_guide.txt");
+/// How the person's Assistant calls the tools it needs most.
+pub(crate) const CALLS: &str = include_str!("agent_calls.txt");
 
 pub(crate) const SERVED: Served = Served {
     names: &[

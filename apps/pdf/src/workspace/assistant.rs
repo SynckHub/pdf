@@ -3,6 +3,7 @@
 //! in the open PDF at once, as one step to undo for each request, unless the
 //! person changed the PDF meanwhile.
 use std::{
+    collections::BTreeMap,
     fs, io,
     path::Path,
     path::PathBuf,
@@ -29,6 +30,7 @@ use super::{Panel, Workspace, editing::ASSISTANT_CHANGES, local_ai::read_selecti
 use crate::{
     agent_tools::{self as tools, Change, GUIDE, MEANWHILE, Request, SERVED, Said, Sent},
     l10n::{tr, tr_args},
+    reader::text_request,
     settings::Settings,
 };
 
@@ -36,6 +38,8 @@ use crate::{
 const PAUSE: Duration = Duration::from_millis(40);
 /// How long a change waits while the person writes in the same PDF.
 const WRITING: Duration = Duration::from_secs(30);
+/// How long the pages that go with a message may take to read.
+const READING: Duration = Duration::from_millis(150);
 const IS_WRITING: &str = "Nothing was changed: the person is writing in this document right now. Tell them, and do not try again.";
 const IS_CLOSED: &str = "Nothing was changed: the person closed this document. Do not change it.";
 
@@ -101,6 +105,10 @@ struct Copied {
 }
 
 impl Work {
+    fn names(&self) -> impl Iterator<Item = (DocId, &SharedString)> {
+        self.documents.iter().map(|one| (one.tab, &one.name))
+    }
+
     fn say(&mut self, what: &Said) -> io::Result<()> {
         tools::say(&tools::said_file(&self.folder, self.said), what)?;
         self.said += 1;
@@ -179,6 +187,7 @@ impl ChatWorkspace for Workspace {
         &mut self,
         talk: WeakEntity<Talk>,
         mut about: Vec<Pdf>,
+        front: Option<Pdf>,
         folder: &Path,
         _: &mut Window,
         cx: &mut Context<Self>,
@@ -192,16 +201,35 @@ impl ChatWorkspace for Workspace {
         if !open.is_empty() {
             about = open;
         }
-        let front = self.topic_in_front(cx);
         let is_front = front.is_some_and(|front| about[0].is(&front));
         let work = self.copy_pdfs(&mut about, tr("agent-by").into(), folder, cx)?;
-        let guide = self.guide(&work, is_front);
+        let guide = self.guide(work.names(), is_front);
         let lent = Pdfs {
             workspace: self.this.clone(),
             talk,
             work,
         };
         Ok((Box::new(lent), guide))
+    }
+
+    fn beside(
+        &mut self,
+        about: &[Pdf],
+        front: Option<Pdf>,
+        room: usize,
+        _: &mut Window,
+        _: &mut Context<Self>,
+    ) -> String {
+        let open = about.iter().filter_map(|pdf| Some((pdf.tab?, &pdf.name)));
+        let open: Vec<_> = open.collect();
+        let Some((first, _)) = open.first() else {
+            return String::new();
+        };
+        let guide = self.guide(open.iter().copied(), front.is_some());
+        let mut said = format!("\n\n{guide}{}", tools::CALLS);
+        let room = room.saturating_sub(said.chars().count());
+        said += &self.pages_around(*first, room).unwrap_or_default();
+        said
     }
 
     fn agent_visible(&self, cx: &App) -> bool {
@@ -514,7 +542,7 @@ async fn answer(
         });
         let mut work = work.map_err(copy_failed)??;
         let guide = workspace
-            .read_with(cx, |workspace, _| workspace.guide(&work, is_front))
+            .read_with(cx, |workspace, _| workspace.guide(work.names(), is_front))
             .map_err(copy_failed)?;
         let prompt = talk.read_with(cx, |talk, _| talk.conversation.prompt(&guide));
         let prompt = prompt.map_err(copy_failed)?;
@@ -568,14 +596,50 @@ async fn open_all(
 }
 
 impl Workspace {
+    /// What the pages around the one on the screen say, in as many characters. What takes longer
+    /// than a moment to read is left to the tools.
+    fn pages_around(&self, id: DocId, room: usize) -> Option<String> {
+        let doc = self.session.get(id).filter(|doc| doc.allows_copying())?;
+        let count = doc.info.pages.len();
+        let current = self.documents.get_id(id)?.reader.current().unwrap_or(0);
+        let config = self.session.render_config(id)?;
+        let mut renderer = PageRenderer::new(doc.display.clone(), config);
+        let (mut pages, mut used) = (BTreeMap::new(), 0);
+        let started = Instant::now();
+        let around = (0..count).flat_map(|far| [current.checked_sub(far), Some(current + far)]);
+        for page in around.flatten().filter(|page| *page < count) {
+            if pages.contains_key(&page) {
+                continue;
+            }
+            let text = renderer.render(text_request(page)).text?;
+            let said = match text.plain_text().trim() {
+                "" => format!("\n## Page {}\n\n[No text: look at it.]\n", page + 1),
+                text => format!("\n## Page {}\n\n{text}\n", page + 1),
+            };
+            used += said.chars().count();
+            if used > room {
+                break;
+            }
+            pages.insert(page, said);
+            if started.elapsed() > READING {
+                break;
+            }
+        }
+        Some(pages.into_values().collect())
+    }
+
     /// What the assistant is told before the conversation.
-    fn guide(&self, work: &Work, is_front: bool) -> String {
+    fn guide<'a>(
+        &self,
+        open: impl Iterator<Item = (DocId, &'a SharedString)>,
+        is_front: bool,
+    ) -> String {
         let mut guide = format!("{GUIDE}\n# The documents\n\n");
-        for (index, one) in work.documents.iter().enumerate() {
-            let Some(doc) = self.session.get(one.tab) else {
+        for (index, (tab, name)) in open.enumerate() {
+            let Some(doc) = self.session.get(tab) else {
                 continue;
             };
-            let (number, name, pages) = (index + 1, &one.name, doc.info.pages.len());
+            let (number, pages) = (index + 1, doc.info.pages.len());
             guide += &format!("- {number}: “{name}”, pages: {pages}");
             if index == 0 && is_front {
                 guide += ", in front of the person";

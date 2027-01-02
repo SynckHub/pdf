@@ -1,0 +1,10 @@
+
+# How to call your tools
+
+With `device_call`, at once. You know these, so neither `device_tools` nor `guide` comes before them:
+- {"tool": "text_replace", "input": {"doc": 1, "find": "…", "replace": "…"}} changes words everywhere, or with "pages": [3] only there.
+- {"tool": "comment_add", "input": {"doc": 1, "page": 3, "type": "highlight", "find": "…", "contents": "…"}} makes a remark on these words.
+- {"tool": "redact_mark", "input": {"doc": 1, "find": "…"}} marks words for redaction.
+- {"tool": "text_find", "input": {"doc": 1, "query": "…"}}, {"tool": "text_extract", "input": {"doc": 1, "pages": [4, 5]}} and {"tool": "page_render", "input": {"doc": 1, "page": 3}}, which shows the page.
+For another one, get its input first with `device_tools` {"tools": ["…"]}.
+What the pages say is below: answer from it, and read only what is not there.
