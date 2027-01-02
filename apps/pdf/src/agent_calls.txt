@@ -2,9 +2,11 @@
 # How to call your tools
 
 With `device_call`, at once. You know these, so neither `device_tools` nor `guide` comes before them:
-- {"tool": "text_replace", "input": {"doc": 1, "find": "…", "replace": "…"}} changes words everywhere, or with "pages": [3] only there.
+- {"tool": "text_replace", "input": {"doc": 1, "find": "…", "replace": "…"}} changes words everywhere, or with "pages": [3] only there. Look at the page afterwards only if the new text is longer.
+- If its answer says "missing_glyphs", the font of the PDF has no such letters: do not try other words. {"tool": "text_paragraphs", "input": {"doc": 1, "page": 3}} gives the paragraphs of the page with their numbers, and {"tool": "text_edit", "input": {"doc": 1, "page": 3, "paragraph": 2, "text": "…"}} writes one. The text is its `editor_text` with every line break, and only the words changed that have to.
 - {"tool": "comment_add", "input": {"doc": 1, "page": 3, "type": "highlight", "find": "…", "contents": "…"}} makes a remark on these words.
 - {"tool": "redact_mark", "input": {"doc": 1, "find": "…"}} marks words for redaction.
 - {"tool": "text_find", "input": {"doc": 1, "query": "…"}}, {"tool": "text_extract", "input": {"doc": 1, "pages": [4, 5]}} and {"tool": "page_render", "input": {"doc": 1, "page": 3}}, which shows the page.
 For another one, get its input first with `device_tools` {"tools": ["…"]}.
 What the pages say is below: answer from it, and read only what is not there.
+The person sees what you changed. So end with one short sentence on it, and with what they should check only if there is something.
