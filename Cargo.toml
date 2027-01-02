@@ -25,9 +25,9 @@ publish = false
 
 # What our apps share, at one commit. `../shared/script/pin` changes it here and below.
 [workspace.dependencies]
-publish = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
-shell = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
-windows-resources = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
+publish = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
+shell = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
+windows-resources = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
 
 [profile.dev]
 debug = 1
@@ -55,14 +55,14 @@ incremental = true
 # PdfCraft requires these forks at the workspace root. Keep them in sync with
 # the pinned engine revision in apps/pdf/Cargo.toml.
 [patch.crates-io]
-accesskit_macos = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
-gpui-fast = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
-gpui_platform_windows = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
+accesskit_macos = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
+gpui-fast = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
+gpui_platform_windows = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
 krilla = { git = "https://github.com/storytold/craft-libs", rev = "6dc4623c5cd93888bba2a22743e715eee46ae3df" }
-hayro = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
-hayro-interpret = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
-hayro-syntax = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
-hayro-jbig2 = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
+hayro = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
+hayro-interpret = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
+hayro-syntax = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
+hayro-jbig2 = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
 ecolor = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
 emath = { git = "https://github.com/storytold/egui.git", rev = "3825167ffcd80f99c1c72993f084d7cd86c50ba9" }
 lopdf = { git = "https://github.com/storytold/pdfcraft", rev = "04ca55ba5130260adc25934746d8f6a14d93fc09" }
@@ -76,7 +76,7 @@ pdfcraft-create = { path = "vendor/pdfcraft/crates/create" }
 pdfcraft-export = { path = "vendor/pdfcraft/crates/export" }
 pdfcraft-edit = { path = "vendor/pdfcraft/crates/edit" }
 pdfcraft-redact = { path = "vendor/pdfcraft/crates/redact" }
-pdfcraft-render = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
+pdfcraft-render = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
 
 [patch."https://github.com/storytold/craft-libs"]
-craft-pdf = { git = "https://github.com/synckhub/shared", rev = "7dabbcb592fec6763e5ec0ec979845b6cecff2bf" }
+craft-pdf = { git = "https://github.com/synckhub/shared", rev = "680a26337533ca622d3173a25dc107b033638872" }
